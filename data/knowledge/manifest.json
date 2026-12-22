@@ -328,7 +328,7 @@
       "document_id": "ORG-001",
       "title": "Northstar Contract Standards Overview",
       "category": "contract_policy",
-      "path": "policies\\fictional_policy.md",
+      "path": "policies//fictional_policy.md",
       "sections": [
         "ORG-001-S01",
         "ORG-001-S02",
@@ -352,7 +352,7 @@
       "document_id": "SYN-001",
       "title": "Synthetic Clause Examples",
       "category": "synthetic_contract",
-      "path": "contracts\\synthetic_clauses.md",
+      "path": "contracts//synthetic_clauses.md",
       "sections": [
         "SYN-001-S01"
       ],
