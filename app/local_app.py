@@ -1,19 +1,17 @@
 """Northstar contract review UI with local rules and deployed Nugen Llama inference."""
-import sys
-from pathlib import Path
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
-
 from __future__ import annotations
 
 import csv
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 import streamlit as st
 
@@ -60,7 +58,11 @@ def analyze_with_nugen(contract_text: str) -> dict[str, Any]:
         + contract_text
         + "\n\nReview the contract against the synthetic policy. Return JSON only."
     )
-    client = NugenClient(transaction_log_path=TRANSACTION_LOG)
+    try:
+        api_key = st.secrets["NUGEN_API_KEY"]
+    except Exception as exc:
+        raise NugenIntegrationError("NUGEN_API_KEY is not configured in Streamlit secrets.") from exc
+    client = NugenClient(api_key=api_key, transaction_log_path=TRANSACTION_LOG)
     response = client.infer(
         model=LLAMA_MODEL_ID,
         messages=[
@@ -369,8 +371,11 @@ with usage_tab:
     st.header("Nugen usage & cost")
     st.caption("Only verified ledger entries are shown. Blank amounts are not estimated or inferred.")
     ledger_path = ROOT / "costs" / "usage_ledger.csv"
-    with ledger_path.open(newline="", encoding="utf-8") as handle:
-        ledger = list(csv.DictReader(handle))
+    if ledger_path.exists():
+        with ledger_path.open(newline="", encoding="utf-8") as handle:
+            ledger = list(csv.DictReader(handle))
+    else:
+        ledger = []
     if ledger:
         st.dataframe(ledger, use_container_width=True)
         total_tokens = sum(int(row["token_volume"] or 0) for row in ledger)
