@@ -1,0 +1,363 @@
+{
+  "documents": [
+    {
+      "document_id": "POL-001",
+      "title": "Contract Review Policy",
+      "category": "contract_policy",
+      "path": "library/pol-001.md",
+      "sections": [
+        "POL-001-S01",
+        "POL-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Review scope and escalation"
+    },
+    {
+      "document_id": "LIA-001",
+      "title": "Liability Caps",
+      "category": "liability",
+      "path": "library/lia-001.md",
+      "sections": [
+        "LIA-001-S01",
+        "LIA-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Cap structure"
+    },
+    {
+      "document_id": "LIA-002",
+      "title": "Liability Carve-outs",
+      "category": "liability",
+      "path": "library/lia-002.md",
+      "sections": [
+        "LIA-002-S01",
+        "LIA-002-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Carve-out review"
+    },
+    {
+      "document_id": "IND-001",
+      "title": "Third-Party Indemnity",
+      "category": "indemnification",
+      "path": "library/ind-001.md",
+      "sections": [
+        "IND-001-S01",
+        "IND-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Covered claims"
+    },
+    {
+      "document_id": "IND-002",
+      "title": "Indemnity Procedure",
+      "category": "indemnification",
+      "path": "library/ind-002.md",
+      "sections": [
+        "IND-002-S01",
+        "IND-002-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Notice and defense"
+    },
+    {
+      "document_id": "TERM-001",
+      "title": "Convenience Termination",
+      "category": "termination",
+      "path": "library/term-001.md",
+      "sections": [
+        "TERM-001-S01",
+        "TERM-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Notice period"
+    },
+    {
+      "document_id": "TERM-002",
+      "title": "Cause and Cure",
+      "category": "termination",
+      "path": "library/term-002.md",
+      "sections": [
+        "TERM-002-S01",
+        "TERM-002-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Material breach"
+    },
+    {
+      "document_id": "REN-001",
+      "title": "Automatic Renewal",
+      "category": "renewal",
+      "path": "library/ren-001.md",
+      "sections": [
+        "REN-001-S01",
+        "REN-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Renewal notice"
+    },
+    {
+      "document_id": "PAY-001",
+      "title": "Invoice and Payment",
+      "category": "payment",
+      "path": "library/pay-001.md",
+      "sections": [
+        "PAY-001-S01",
+        "PAY-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Invoice terms"
+    },
+    {
+      "document_id": "PAY-002",
+      "title": "Disputed Charges",
+      "category": "payment",
+      "path": "library/pay-002.md",
+      "sections": [
+        "PAY-002-S01",
+        "PAY-002-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Good-faith disputes"
+    },
+    {
+      "document_id": "PAY-003",
+      "title": "Late Fees and Penalties",
+      "category": "payment",
+      "path": "library/pay-003.md",
+      "sections": [
+        "PAY-003-S01",
+        "PAY-003-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Late charges"
+    },
+    {
+      "document_id": "CONF-001",
+      "title": "Confidential Information",
+      "category": "confidentiality",
+      "path": "library/conf-001.md",
+      "sections": [
+        "CONF-001-S01",
+        "CONF-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Permitted use"
+    },
+    {
+      "document_id": "CONF-002",
+      "title": "Exceptions and Duration",
+      "category": "confidentiality",
+      "path": "library/conf-002.md",
+      "sections": [
+        "CONF-002-S01",
+        "CONF-002-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Exceptions"
+    },
+    {
+      "document_id": "DATA-001",
+      "title": "Customer Data Handling",
+      "category": "data_protection",
+      "path": "library/data-001.md",
+      "sections": [
+        "DATA-001-S01",
+        "DATA-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Purpose and access"
+    },
+    {
+      "document_id": "DATA-002",
+      "title": "Return, Deletion, and Incidents",
+      "category": "data_protection",
+      "path": "library/data-002.md",
+      "sections": [
+        "DATA-002-S01",
+        "DATA-002-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Exit and incident handling"
+    },
+    {
+      "document_id": "IP-001",
+      "title": "Background Intellectual Property",
+      "category": "intellectual_property",
+      "path": "library/ip-001.md",
+      "sections": [
+        "IP-001-S01",
+        "IP-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Pre-existing materials"
+    },
+    {
+      "document_id": "IP-002",
+      "title": "Deliverables and Third-Party Components",
+      "category": "intellectual_property",
+      "path": "library/ip-002.md",
+      "sections": [
+        "IP-002-S01",
+        "IP-002-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Deliverable rights"
+    },
+    {
+      "document_id": "SLA-001",
+      "title": "Availability Measurement",
+      "category": "service_level",
+      "path": "library/sla-001.md",
+      "sections": [
+        "SLA-001-S01",
+        "SLA-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Measurement"
+    },
+    {
+      "document_id": "SLA-002",
+      "title": "Service Credits and Recovery",
+      "category": "service_level",
+      "path": "library/sla-002.md",
+      "sections": [
+        "SLA-002-S01",
+        "SLA-002-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Remedies"
+    },
+    {
+      "document_id": "DISP-001",
+      "title": "Dispute Escalation",
+      "category": "dispute_resolution",
+      "path": "library/disp-001.md",
+      "sections": [
+        "DISP-001-S01",
+        "DISP-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Business escalation"
+    },
+    {
+      "document_id": "DISP-002",
+      "title": "Forum and Governing Terms",
+      "category": "dispute_resolution",
+      "path": "library/disp-002.md",
+      "sections": [
+        "DISP-002-S01",
+        "DISP-002-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Forum selection"
+    },
+    {
+      "document_id": "PREC-001",
+      "title": "Order of Precedence",
+      "category": "document_precedence",
+      "path": "library/prec-001.md",
+      "sections": [
+        "PREC-001-S01",
+        "PREC-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Document hierarchy"
+    },
+    {
+      "document_id": "COMP-001",
+      "title": "Regulatory and Compliance Duties",
+      "category": "regulatory_compliance",
+      "path": "library/comp-001.md",
+      "sections": [
+        "COMP-001-S01",
+        "COMP-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Responsibility allocation"
+    },
+    {
+      "document_id": "COMP-002",
+      "title": "Records and Audit",
+      "category": "regulatory_compliance",
+      "path": "library/comp-002.md",
+      "sections": [
+        "COMP-002-S01",
+        "COMP-002-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Evidence and audit"
+    },
+    {
+      "document_id": "WAR-001",
+      "title": "Warranties and Remedies",
+      "category": "warranties",
+      "path": "library/war-001.md",
+      "sections": [
+        "WAR-001-S01",
+        "WAR-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Express warranties, remedies, and disclaimers"
+    },
+    {
+      "document_id": "SUB-001",
+      "title": "Subcontractors and Subprocessors",
+      "category": "subcontracting",
+      "path": "library/sub-001.md",
+      "sections": [
+        "SUB-001-S01",
+        "SUB-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Delegation, notice, and flow-down duties"
+    },
+    {
+      "document_id": "FM-001",
+      "title": "Force Majeure and Continuity",
+      "category": "force_majeure",
+      "path": "library/fm-001.md",
+      "sections": [
+        "FM-001-S01",
+        "FM-001-S02"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Excused performance and prolonged interruption"
+    },
+    {
+      "document_id": "ORG-001",
+      "title": "Northstar Contract Standards Overview",
+      "category": "contract_policy",
+      "path": "policies\\fictional_policy.md",
+      "sections": [
+        "ORG-001-S01",
+        "ORG-001-S02",
+        "ORG-001-S03",
+        "ORG-001-S04",
+        "ORG-001-S05",
+        "ORG-001-S06",
+        "ORG-001-S07",
+        "ORG-001-S08",
+        "ORG-001-S09",
+        "ORG-001-S10",
+        "ORG-001-S11",
+        "ORG-001-S12",
+        "ORG-001-S13",
+        "ORG-001-S14"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Contracting principles"
+    },
+    {
+      "document_id": "SYN-001",
+      "title": "Synthetic Clause Examples",
+      "category": "synthetic_contract",
+      "path": "contracts\\synthetic_clauses.md",
+      "sections": [
+        "SYN-001-S01"
+      ],
+      "source": "Synthetic fictional Northstar Analytics guidance",
+      "purpose": "Reference clauses"
+    }
+  ]
+}

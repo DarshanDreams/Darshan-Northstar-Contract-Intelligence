@@ -1,0 +1,16 @@
+{
+  "version": "2",
+  "total_cases": 160,
+  "split_counts": {
+    "alignment_train": 80,
+    "validation": 32,
+    "heldout": 48
+  },
+  "legacy_dataset": "../heldout.jsonl",
+  "legacy_policy": "Historical cases are not included in this split and must not be used as evidence of generalization.",
+  "seed": "fixed authored scenario order; no random split",
+  "model_id": "model_01macpvr9rxjhcc2",
+  "base_model_id": "meta-llama/Llama-3.2-3B-Instruct",
+  "synthetic_only": true,
+  "no_model_outputs_included": true
+}

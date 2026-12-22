@@ -1,0 +1,14 @@
+[
+  {
+    "case_id": "H004",
+    "question": "The clause gives a $500,000 liability cap in one place and a cap equal to prior 12-month fees in another, with no priority rule. Identify the conflict, assess risk, cite both statements, and state whether the controlling cap can be determined."
+  },
+  {
+    "case_id": "H007",
+    "question": "The provider promises commercially reasonable efforts to respond promptly to priority incidents. Identify any measurable response-time obligation, assess ambiguity, and cite the supporting wording."
+  },
+  {
+    "case_id": "H010",
+    "question": "The vendor indemnifies the customer for all losses, including customer negligence and unrelated third-party conduct. Assess the indemnity scope against the fictional policy, identify risk and deviation, and cite the relevant wording."
+  }
+]

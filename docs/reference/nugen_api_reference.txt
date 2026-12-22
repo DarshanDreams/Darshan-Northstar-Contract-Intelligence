@@ -1,0 +1,875 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.nugen.in/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.nugen.in/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+> ## Agent Instructions
+> Remember: Suggested flow to benefit the most from Nugen API is to upload your domain knowledgebase and documents, then create or upload a benchmark with your success criteria, then align multiple task-specific models, then deploy the aligned models, then build your applications using the inference through the aligned models.
+
+# Get Alignment Project
+
+> Retrieve detailed information about a specific alignment project.
+
+
+This endpoint fetches comprehensive details about an alignment project including metadata, associated knowledge, train-time alignment progress, status, performance metrics, and evaluation information.
+
+
+**Path Parameters:**
+
+- `alignment_id`: Unique identifier of the alignment project
+
+
+**Returns:**
+
+- `alignment_id`: Alignment project identifier
+- `alignment_name`: Project name
+- `base_model_id`: Base model identifier used for alignment
+- `status`: Project status (`QUEUED`, `PROCESSING`, `READY`, `FAILED`, `STOPPED`)
+- `queue_position`, `stop_requested_at`, `early_deployable`: run qualifiers, same as the status endpoint
+- `created_at`: ISO timestamp when project was created
+- `completed_at` (optional): ISO timestamp when project completed
+- `updated_at`: Last update timestamp
+- `eta_seconds` (optional): not wired up yet, always null
+- `document_ids`: The `document_id` of each knowledge item the synthetic training dataset was generated from
+- `document_count`: Number of knowledge items used
+- `creator`: Username or ID of the project creator
+- `performance_metrics` (optional): Train-time alignment metrics (loss, accuracy, etc.)
+- `progress` (optional): Train-time alignment progress percentage (0-100)
+- `estimated_completion` (optional): Estimated completion time
+- `error` (optional): Error message if project failed
+- `evaluation_id` (optional): Auto-evaluation ID if triggered
+- `model_id` (optional): Deployed model ID for evaluation
+
+
+**Raises:**
+
+- `404`: If alignment project not found or doesn't belong to user
+
+
+**Example Request:**
+
+```json
+GET /api/v3/alignment/alignment_01k4x9m2p7q3r8c1
+Headers: {"Authorization": "Bearer <api_key>"}
+```
+
+
+**Example Response (Completed):**
+
+```json
+{
+  "alignment_id":"alignment_01k4x9m2p7q3r8c1",
+  "alignment_name": "Contract Risk Domain Alignment",
+  "base_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "status": "READY",
+  "created_at": "2024-01-15T10:30:00Z",
+  "completed_at": "2024-01-15T14:45:00Z",
+  "document_ids": ["document_01k4x9m2p7q3r5s8", "document_01k4x9m2p7q3r5sc", "document_01k4x9m2p7q3r5sd"],
+  "document_count": 3,
+  "creator": "user-123",
+  "performance_metrics": {
+    "final_loss": 0.15,
+    "accuracy": 0.92,
+    "perplexity": 2.3
+  },
+  "evaluation_id": "evaluation_01k4x9m2p7q3r7b1",
+  "model_id": "alignment_01k4x9m2p7q3r8c1-deployed"
+}
+```
+
+
+**Example Response (In Progress):**
+
+```json
+{
+  "alignment_id":"alignment_01k4x9m2p7q3r8c2",
+  "alignment_name": "Technical Support Expert",
+  "base_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "status": "PROCESSING",
+  "created_at": "2024-01-16T09:00:00Z",
+  "document_ids": ["document_01k4x9m2p7q3r5sh", "document_01k4x9m2p7q3r5sj"],
+  "document_count": 2,
+  "creator": "user-123",
+  "progress": 45,
+  "estimated_completion": "2024-01-16T11:30:00Z"
+}
+```
+
+
+**Notes:**
+
+- Returns full project details including train-time alignment progress and performance
+- `model_id` is only available for projects that have been deployed for evaluation
+- `evaluation_id` is the evaluation created from `benchmark_id`, present once train-time alignment finishes
+- `performance_metrics` are populated after train-time alignment completes
+- `progress` and `estimated_completion` are available during train-time alignment
+- `error` field contains failure details if status is `FAILED`
+
+
+
+## OpenAPI
+
+````yaml https://api.nugen.in/openapi-public.json get /api/v3/alignment-projects/{alignment_id}
+openapi: 3.1.0
+info:
+  title: Nugen Intelligence API
+  description: >
+    Nugen Intelligence: build multi-model AI applications from expert models you
+    own.
+
+
+    Align, deploy and serve expert models on your own knowledge, through a
+    single API. Build a fleet of them, and combine them with each other and with
+    frontier models. Every response carries a span-by-span confidence score from
+    knowledge-aware uncertainty quantification, so your application knows when
+    to trust, retry or escalate.
+
+
+    Nugen takes teams from raw data to aligned model endpoints in minutes, not
+    months of failed experiments, with no GPU or deep learning expertise needed.
+    Own your intelligence. Build multi-model intelligence.
+
+
+    **Start here.**
+
+
+    - Sign up: https://nugen.in/signup
+
+    - Generate an API key: https://platform.nugen.in/api-keys
+
+    - Documentation: https://docs.nugen.in
+
+    - SDKs: https://github.com/nugen-in/sdk-python and
+    https://github.com/nugen-in/sdk-typescript
+
+    - Agent setup: https://nugen.in/agent-setup
+
+    - Agent toolkit: https://github.com/nugen-in/agent-toolkit
+
+
+    **If you are an AI coding agent.** Read https://docs.nugen.in/llms.txt
+    first, set yourself up from the agent setup page or the agent toolkit, then
+    follow the steps below.
+
+
+    **Build an expert model.**
+
+
+    1. Add knowledge: `POST /api/v3/knowledge/upload`. Poll its status until
+    READY.
+
+    2. Define success: `POST /api/v3/benchmarks/create` generates a benchmark
+    from your knowledge, or `POST /api/v3/benchmarks/upload` takes one curated
+    by your experts.
+
+    3. Align: `POST /api/v3/alignment-projects/create` with a base model, your
+    `document_ids` and the benchmark. You receive an expert model id.
+
+    4. Deploy: `POST /api/v3/models/{model_id}/deployment`.
+
+    5. Use: pass the model id as `model` to chat completions, responses,
+    embeddings or reranking under `/api/v3/inference`.
+
+    6. Improve: inference capture is off by default, so you stay in complete
+    control of what happens with your data. Turn it on with `PATCH
+    /api/v3/inference/capture`, and `POST
+    /api/v3/alignment-projects/{alignment_id}/auto-align` keeps the expert
+    improving from real traffic.
+
+
+    Repeat for each domain or use case. One project produces one expert model.
+
+
+    **Combine experts into systems.**
+
+
+    - One model for all: embed, rerank and generate with the same expert model
+    id, so retrieval and generation share one understanding of your domain.
+
+    - Confidence, span by span: quality is measured during generation, after
+    each span, and every response carries a confidence score. Use it to accept,
+    retry or hand to a human.
+
+    - Router: send each request to the right expert, and route low-confidence
+    answers to another expert or a frontier model.
+
+
+    **Works with your stack.** Point an OpenAI-compatible client at
+    `https://api.nugen.in/api/v3/inference`. `POST
+    /api/v3/inference/messages/v2` accepts the Anthropic Messages shape.
+
+
+    **Editions.** The developer edition takes plain text knowledge files. The
+    enterprise edition adds more formats and connections to cloud storage, data
+    warehouses and data lakes.
+
+
+    **How it works.** Nugen's research in representation engineering,
+    mechanistic interpretability and inference-time control powers every
+    endpoint. Two layers do the work.
+
+
+    Train-time alignment finds where a model needs to change for your domain and
+    improves it there. It combines gradient-free and gradient-based methods
+    across continued pre-training, supervised and reinforcement phases. Bring
+    your raw knowledge and your success criteria, and Nugen handles the deep
+    learning, the HPC and the GPUs.
+
+
+    Inference-time alignment measures the quality of every generation step.
+    Out-of-domain generation is flagged and corrected after each span, and every
+    response carries a confidence score.
+
+
+    Alignment reshapes the model's representation space, so one expert model
+    serves chat completions, embeddings and reranking with a shared
+    understanding of your domain.
+
+
+    The research comes from a team of AI scientists from Stanford University and
+    IIT Bombay, published at ICLR, NeurIPS and ICML. Nugen's AI scientists ship
+    their research to this API within days, not quarters, so both layers keep
+    evolving.
+
+
+    **Conventions.** Authenticate with `Authorization: Bearer <api_key>`. List
+    endpoints name their array after the resource, for example `knowledge`,
+    `benchmarks`, `alignment_projects`, `evaluations` and
+    `domain_aligned_models`, and the lists of knowledge, benchmarks, alignment
+    projects and evaluations accept `limit` and `offset` and return `total`,
+    `limit` and `offset`. Treat every id as an opaque string and pass it back
+    exactly as the API returned it.
+
+
+    **Need an API key?** Generate one at https://platform.nugen.in/api-keys.
+
+
+    **Need help?** Raise a support ticket at https://platform.nugen.in/support.
+  contact:
+    name: Nugen Intelligence
+    url: https://nugen.in/signup
+  version: 26.12.18
+servers:
+  - url: https://api.nugen.in
+    description: Production
+security: []
+tags:
+  - name: Alignment Projects
+    description: >-
+      Create, monitor, stop and delete alignment projects that align a base
+      model to your knowledge and produce an expert model. Run one per domain or
+      base model. Next: deploy the expert model.
+  - name: BYOC
+    description: Bring Your Own Cloud model deployment
+  - name: Benchmarks
+    description: >-
+      Generate benchmarks from your knowledge or upload expert curated ones, and
+      read their questions and status. Next: align a base model in an alignment
+      project.
+  - name: Evaluations
+    description: >-
+      Evaluate and compare expert models on the same benchmark to choose, route
+      and promote them
+  - name: Inference
+    description: >-
+      Generate, embed and rerank with one expert model id, with span-by-span
+      confidence scores and OpenAI and Anthropic compatible APIs. Next: evaluate
+      and compare your experts.
+  - name: Knowledge
+    description: >-
+      Connect or upload the knowledge your expert models learn from, and track
+      its processing. Next: define success with a benchmark.
+  - name: Models
+    description: >-
+      List base models and your aligned expert models, deploy or undeploy them,
+      import any base model from Hugging Face and export to Hugging Face. Next:
+      call the expert model through inference.
+paths:
+  /api/v3/alignment-projects/{alignment_id}:
+    get:
+      tags:
+        - Alignment Projects
+      summary: Get Alignment Project
+      description: >-
+        Retrieve detailed information about a specific alignment project.
+
+
+
+        This endpoint fetches comprehensive details about an alignment project
+        including metadata, associated knowledge, train-time alignment progress,
+        status, performance metrics, and evaluation information.
+
+
+
+        **Path Parameters:**
+
+
+        - `alignment_id`: Unique identifier of the alignment project
+
+
+
+        **Returns:**
+
+
+        - `alignment_id`: Alignment project identifier
+
+        - `alignment_name`: Project name
+
+        - `base_model_id`: Base model identifier used for alignment
+
+        - `status`: Project status (`QUEUED`, `PROCESSING`, `READY`, `FAILED`,
+        `STOPPED`)
+
+        - `queue_position`, `stop_requested_at`, `early_deployable`: run
+        qualifiers, same as the status endpoint
+
+        - `created_at`: ISO timestamp when project was created
+
+        - `completed_at` (optional): ISO timestamp when project completed
+
+        - `updated_at`: Last update timestamp
+
+        - `eta_seconds` (optional): not wired up yet, always null
+
+        - `document_ids`: The `document_id` of each knowledge item the synthetic
+        training dataset was generated from
+
+        - `document_count`: Number of knowledge items used
+
+        - `creator`: Username or ID of the project creator
+
+        - `performance_metrics` (optional): Train-time alignment metrics (loss,
+        accuracy, etc.)
+
+        - `progress` (optional): Train-time alignment progress percentage
+        (0-100)
+
+        - `estimated_completion` (optional): Estimated completion time
+
+        - `error` (optional): Error message if project failed
+
+        - `evaluation_id` (optional): Auto-evaluation ID if triggered
+
+        - `model_id` (optional): Deployed model ID for evaluation
+
+
+
+        **Raises:**
+
+
+        - `404`: If alignment project not found or doesn't belong to user
+
+
+
+        **Example Request:**
+
+
+        ```json
+
+        GET /api/v3/alignment/alignment_01k4x9m2p7q3r8c1
+
+        Headers: {"Authorization": "Bearer <api_key>"}
+
+        ```
+
+
+
+        **Example Response (Completed):**
+
+
+        ```json
+
+        {
+          "alignment_id":"alignment_01k4x9m2p7q3r8c1",
+          "alignment_name": "Contract Risk Domain Alignment",
+          "base_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+          "status": "READY",
+          "created_at": "2024-01-15T10:30:00Z",
+          "completed_at": "2024-01-15T14:45:00Z",
+          "document_ids": ["document_01k4x9m2p7q3r5s8", "document_01k4x9m2p7q3r5sc", "document_01k4x9m2p7q3r5sd"],
+          "document_count": 3,
+          "creator": "user-123",
+          "performance_metrics": {
+            "final_loss": 0.15,
+            "accuracy": 0.92,
+            "perplexity": 2.3
+          },
+          "evaluation_id": "evaluation_01k4x9m2p7q3r7b1",
+          "model_id": "alignment_01k4x9m2p7q3r8c1-deployed"
+        }
+
+        ```
+
+
+
+        **Example Response (In Progress):**
+
+
+        ```json
+
+        {
+          "alignment_id":"alignment_01k4x9m2p7q3r8c2",
+          "alignment_name": "Technical Support Expert",
+          "base_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+          "status": "PROCESSING",
+          "created_at": "2024-01-16T09:00:00Z",
+          "document_ids": ["document_01k4x9m2p7q3r5sh", "document_01k4x9m2p7q3r5sj"],
+          "document_count": 2,
+          "creator": "user-123",
+          "progress": 45,
+          "estimated_completion": "2024-01-16T11:30:00Z"
+        }
+
+        ```
+
+
+
+        **Notes:**
+
+
+        - Returns full project details including train-time alignment progress
+        and performance
+
+        - `model_id` is only available for projects that have been deployed for
+        evaluation
+
+        - `evaluation_id` is the evaluation created from `benchmark_id`, present
+        once train-time alignment finishes
+
+        - `performance_metrics` are populated after train-time alignment
+        completes
+
+        - `progress` and `estimated_completion` are available during train-time
+        alignment
+
+        - `error` field contains failure details if status is `FAILED`
+      operationId: alignment_projects_get
+      parameters:
+        - name: alignment_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Alignment Id
+          description: ID of the alignment project, returned when it was created
+      responses:
+        '200':
+          description: >-
+            Returns detailed information about a specific alignment project,
+            including metadata, associated knowledge, train-time alignment
+            progress, status, performance metrics, and evaluation information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlignmentProjectGetResponse'
+        '401':
+          description: >-
+            API key is invalid. Please get correct API key from
+            https://docs.nugen.in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Authorization header missing or not a Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - ApiKeyAuth: []
+components:
+  schemas:
+    AlignmentProjectGetResponse:
+      properties:
+        alignment_id:
+          type: string
+          title: Alignment Id
+          description: Unique identifier for the alignment project
+          examples:
+            - alignment_01k4x9m2p7q3r8c3
+            - alignment_01k4x9m2p7q3r8c1
+        alignment_name:
+          type: string
+          title: Alignment Name
+          description: Human-readable name for the alignment project
+          examples:
+            - Contract Risk Model
+            - Legal Contracts Expert
+            - Medical Q&A Bot
+        base_model_id:
+          type: string
+          title: Base Model Id
+          description: ID of the base model used for train-time alignment
+          examples:
+            - Qwen/Qwen2.5-0.5B-Instruct
+            - Qwen/Qwen2.5-1.5B-Instruct
+        status:
+          $ref: '#/components/schemas/ResourceStatus'
+          description: Current status of the alignment project (PROCESSING, READY, FAILED)
+        queue_position:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          title: Queue Position
+          description: >-
+            Place in the queue while status is QUEUED, 1 meaning next to start.
+            Null once execution has begun.
+        stop_requested_at:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Stop Requested At
+          description: Set once a stop was requested; the run ends STOPPED.
+        early_deployable:
+          type: boolean
+          title: Early Deployable
+          description: >-
+            True once train-time alignment has written a checkpoint, so POST
+            /models/{model_id}/deployment?early=true will succeed. Only
+            meaningful while status is still PROCESSING; false once train-time
+            alignment has finished, since a normal deploy applies then.
+          default: false
+        created_at:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Created At
+          description: >-
+            ISO 8601 timestamp when the project was created; null when the
+            record has none
+          examples:
+            - '2024-01-15T10:30:00Z'
+            - '2024-02-01T09:15:00Z'
+        completed_at:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Completed At
+          description: >-
+            ISO 8601 timestamp when the project completed (null if still in
+            progress or failed)
+          examples:
+            - '2024-01-15T12:45:00Z'
+            - null
+        updated_at:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Updated At
+          description: Last update timestamp.
+        eta_seconds:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          title: Eta Seconds
+          description: Estimated time remaining in seconds. Not wired up yet, always null.
+        document_ids:
+          items:
+            type: string
+          type: array
+          title: Document Ids
+          description: The document_id of each knowledge item used for train-time alignment
+          examples:
+            - - document_01k4x9m2p7q3r5s8
+              - document_01k4x9m2p7q3r5s9
+            - - document_01k4x9m2p7q3r5sa
+        document_count:
+          type: integer
+          minimum: 0
+          title: Document Count
+          description: Total number of knowledge items used for train-time alignment
+          examples:
+            - 5
+            - 12
+            - 3
+        creator:
+          type: string
+          title: Creator
+          description: Email/username of the user who created this project
+          examples:
+            - user@example.com
+            - admin@company.com
+        performance_metrics:
+          anyOf:
+            - $ref: '#/components/schemas/AlignmentProjectPerformanceMetrics'
+            - type: 'null'
+          description: >-
+            Performance comparison metrics showing before/after alignment
+            improvements (available after evaluation)
+        progress:
+          anyOf:
+            - type: integer
+              maximum: 100
+              minimum: 0
+            - type: 'null'
+          title: Progress
+          description: >-
+            Train-time alignment progress percentage (0-100). Null if not
+            started or completed.
+          examples:
+            - 0
+            - 45
+            - 100
+            - null
+        estimated_completion:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Estimated Completion
+          description: >-
+            Estimated completion time (ISO 8601 timestamp). Null if not
+            available or completed.
+          examples:
+            - '2024-01-15T14:00:00Z'
+            - null
+        error:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Error
+          description: Set when the alignment project failed. Null if no error.
+          examples:
+            - >-
+              Train-time alignment failed, please retry or raise a support
+              ticket
+            - null
+        evaluation_id:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Evaluation Id
+          description: Latest evaluation ID for this alignment
+          examples:
+            - evaluation_01k4x9m2p7q3r7b1
+            - null
+        model_id:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Model Id
+          description: >-
+            Deployed model ID if the aligned model was automatically deployed
+            for evaluation
+          examples:
+            - alignment_01k4x9m2p7q3r8c1-deployed
+            - null
+        gpu_training_completed:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          title: Gpu Training Completed
+          description: >-
+            Whether train-time alignment completed successfully. True if
+            completed, False if failed/cancelled, null if still in progress.
+          examples:
+            - true
+            - false
+            - null
+        is_adapter_available:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          title: Is Adapter Available
+          description: >-
+            True when an adapter checkpoint is live on the inference server and
+            the model is ready for inference. Use model_id from this response to
+            call the inference endpoint.
+          examples:
+            - true
+            - false
+            - null
+      type: object
+      required:
+        - alignment_id
+        - alignment_name
+        - base_model_id
+        - status
+        - created_at
+        - document_ids
+        - document_count
+        - creator
+      title: AlignmentProjectGetResponse
+      description: |-
+        One alignment project's full record: everything on its status and list
+        rows, plus configuration, knowledge and metrics found nowhere else.
+      example:
+        alignment_id: alignment_01k4x9m2p7q3r8c1
+        alignment_name: Contract Risk Model
+        base_model_id: Qwen/Qwen2.5-0.5B-Instruct
+        completed_at: '2024-01-15T12:45:00Z'
+        created_at: '2024-01-15T10:30:00Z'
+        creator: user@example.com
+        document_count: 3
+        document_ids:
+          - document_01k4x9m2p7q3r5s8
+          - document_01k4x9m2p7q3r5s9
+          - document_01k4x9m2p7q3r5sb
+        evaluation_id: evaluation_01k4x9m2p7q3r7b1
+        model_id: alignment_01k4x9m2p7q3r8c1-deployed
+        performance_metrics:
+          accuracy_after: 0.92
+          accuracy_before: 0.75
+          domain_violations_after: 2
+          domain_violations_before: 12
+          uncertainty_after: 0.15
+          uncertainty_before: 0.35
+        progress: 100
+        status: READY
+    ErrorResponse:
+      description: Body of an error response.
+      properties:
+        detail:
+          anyOf:
+            - type: string
+            - $ref: '#/components/schemas/ErrorDetail'
+          description: >-
+            Human readable explanation of the error, or an object with a message
+            and the id of the resource concerned
+          examples:
+            - Model not found
+          title: Detail
+      required:
+        - detail
+      title: ErrorResponse
+      type: object
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+      description: Body of a request validation error.
+    ResourceStatus:
+      type: string
+      enum:
+        - CREATED
+        - QUEUED
+        - PROCESSING
+        - READY
+        - FAILED
+        - STOPPED
+      title: ResourceStatus
+      description: >-
+        Lifecycle status of a resource that runs asynchronously. Stored as is
+        and
+
+        returned as is, with no translation in between.
+
+
+        - `CREATED`: record saved to the DB, not yet placed on the worker queue
+
+        - `QUEUED`: on the worker queue, waiting for a worker to pick it up
+
+        - `PROCESSING`: running
+
+        - `READY`: finished successfully
+
+        - `FAILED`: failed at any stage
+
+        - `STOPPED`: stopped by the user before completion
+    AlignmentProjectPerformanceMetrics:
+      properties:
+        accuracy_before:
+          type: number
+          title: Accuracy Before
+          description: Accuracy before alignment
+        accuracy_after:
+          type: number
+          title: Accuracy After
+          description: Accuracy after alignment
+        uncertainty_before:
+          type: number
+          title: Uncertainty Before
+          description: Uncertainty before alignment
+        uncertainty_after:
+          type: number
+          title: Uncertainty After
+          description: Uncertainty after alignment
+        domain_violations_before:
+          type: integer
+          title: Domain Violations Before
+          description: Domain violations before alignment
+        domain_violations_after:
+          type: integer
+          title: Domain Violations After
+          description: Domain violations after alignment
+      type: object
+      required:
+        - accuracy_before
+        - accuracy_after
+        - uncertainty_before
+        - uncertainty_after
+        - domain_violations_before
+        - domain_violations_after
+      title: AlignmentProjectPerformanceMetrics
+      description: Model performance measured before and after alignment.
+    ErrorDetail:
+      additionalProperties: true
+      description: >-
+        Structured error detail: a message, with the id of the resource it
+        concerns as an extra key.
+      properties:
+        message:
+          description: Human readable explanation of the error
+          title: Message
+          type: string
+      required:
+        - message
+      title: ErrorDetail
+      type: object
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+              - type: string
+              - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+        - loc
+        - msg
+        - type
+      title: ValidationError
+      description: One request validation problem.
+  securitySchemes:
+    ApiKeyAuth:
+      type: http
+      description: Your Nugen API key, sent as a Bearer token
+      scheme: bearer
+      bearerFormat: API key
+
+````
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

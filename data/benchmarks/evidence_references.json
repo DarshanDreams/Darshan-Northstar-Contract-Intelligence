@@ -1,0 +1,504 @@
+{
+  "cases": [
+    {
+      "case_id": "H001",
+      "expected_evidence_refs": [
+        {
+          "document_id": "DATA-001",
+          "section_id": "DATA-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H002",
+      "expected_evidence_refs": [
+        {
+          "document_id": "PAY-001",
+          "section_id": "PAY-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H003",
+      "expected_evidence_refs": [
+        {
+          "document_id": "TERM-001",
+          "section_id": "TERM-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H004",
+      "expected_evidence_refs": [
+        {
+          "document_id": "LIA-001",
+          "section_id": "LIA-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H005",
+      "expected_evidence_refs": [],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H006",
+      "expected_evidence_refs": [
+        {
+          "document_id": "LIA-001",
+          "section_id": "LIA-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H007",
+      "expected_evidence_refs": [
+        {
+          "document_id": "SLA-001",
+          "section_id": "SLA-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H008",
+      "expected_evidence_refs": [
+        {
+          "document_id": "IP-001",
+          "section_id": "IP-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H009",
+      "expected_evidence_refs": [
+        {
+          "document_id": "TERM-001",
+          "section_id": "TERM-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H010",
+      "expected_evidence_refs": [
+        {
+          "document_id": "IND-001",
+          "section_id": "IND-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H011",
+      "expected_evidence_refs": [
+        {
+          "document_id": "LIA-001",
+          "section_id": "LIA-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H012",
+      "expected_evidence_refs": [
+        {
+          "document_id": "CONF-001",
+          "section_id": "CONF-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H013",
+      "expected_evidence_refs": [
+        {
+          "document_id": "PAY-001",
+          "section_id": "PAY-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H014",
+      "expected_evidence_refs": [
+        {
+          "document_id": "IP-001",
+          "section_id": "IP-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H015",
+      "expected_evidence_refs": [
+        {
+          "document_id": "PREC-001",
+          "section_id": "PREC-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H016",
+      "expected_evidence_refs": [
+        {
+          "document_id": "SLA-001",
+          "section_id": "SLA-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H017",
+      "expected_evidence_refs": [],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H018",
+      "expected_evidence_refs": [
+        {
+          "document_id": "TERM-001",
+          "section_id": "TERM-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H019",
+      "expected_evidence_refs": [
+        {
+          "document_id": "IND-001",
+          "section_id": "IND-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H020",
+      "expected_evidence_refs": [
+        {
+          "document_id": "LIA-001",
+          "section_id": "LIA-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H021",
+      "expected_evidence_refs": [
+        {
+          "document_id": "CONF-001",
+          "section_id": "CONF-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H022",
+      "expected_evidence_refs": [
+        {
+          "document_id": "PAY-001",
+          "section_id": "PAY-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H023",
+      "expected_evidence_refs": [
+        {
+          "document_id": "IP-001",
+          "section_id": "IP-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H024",
+      "expected_evidence_refs": [
+        {
+          "document_id": "IND-001",
+          "section_id": "IND-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H025",
+      "expected_evidence_refs": [
+        {
+          "document_id": "LIA-001",
+          "section_id": "LIA-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H026",
+      "expected_evidence_refs": [
+        {
+          "document_id": "CONF-001",
+          "section_id": "CONF-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H027",
+      "expected_evidence_refs": [
+        {
+          "document_id": "PAY-001",
+          "section_id": "PAY-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H028",
+      "expected_evidence_refs": [
+        {
+          "document_id": "IP-001",
+          "section_id": "IP-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H029",
+      "expected_evidence_refs": [
+        {
+          "document_id": "TERM-001",
+          "section_id": "TERM-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H030",
+      "expected_evidence_refs": [
+        {
+          "document_id": "IND-001",
+          "section_id": "IND-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H031",
+      "expected_evidence_refs": [
+        {
+          "document_id": "LIA-001",
+          "section_id": "LIA-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H032",
+      "expected_evidence_refs": [
+        {
+          "document_id": "CONF-001",
+          "section_id": "CONF-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H033",
+      "expected_evidence_refs": [
+        {
+          "document_id": "PAY-001",
+          "section_id": "PAY-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H034",
+      "expected_evidence_refs": [
+        {
+          "document_id": "IP-001",
+          "section_id": "IP-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H035",
+      "expected_evidence_refs": [
+        {
+          "document_id": "PREC-001",
+          "section_id": "PREC-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H036",
+      "expected_evidence_refs": [
+        {
+          "document_id": "SLA-001",
+          "section_id": "SLA-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H037",
+      "expected_evidence_refs": [],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H038",
+      "expected_evidence_refs": [
+        {
+          "document_id": "TERM-001",
+          "section_id": "TERM-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H039",
+      "expected_evidence_refs": [
+        {
+          "document_id": "IND-001",
+          "section_id": "IND-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H040",
+      "expected_evidence_refs": [
+        {
+          "document_id": "LIA-001",
+          "section_id": "LIA-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H041",
+      "expected_evidence_refs": [
+        {
+          "document_id": "CONF-001",
+          "section_id": "CONF-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H042",
+      "expected_evidence_refs": [
+        {
+          "document_id": "PAY-001",
+          "section_id": "PAY-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H043",
+      "expected_evidence_refs": [
+        {
+          "document_id": "IP-001",
+          "section_id": "IP-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H044",
+      "expected_evidence_refs": [
+        {
+          "document_id": "PREC-001",
+          "section_id": "PREC-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H045",
+      "expected_evidence_refs": [
+        {
+          "document_id": "SLA-001",
+          "section_id": "SLA-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H046",
+      "expected_evidence_refs": [],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H047",
+      "expected_evidence_refs": [
+        {
+          "document_id": "TERM-001",
+          "section_id": "TERM-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H048",
+      "expected_evidence_refs": [
+        {
+          "document_id": "IND-001",
+          "section_id": "IND-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H049",
+      "expected_evidence_refs": [
+        {
+          "document_id": "LIA-001",
+          "section_id": "LIA-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H050",
+      "expected_evidence_refs": [
+        {
+          "document_id": "CONF-001",
+          "section_id": "CONF-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H051",
+      "expected_evidence_refs": [
+        {
+          "document_id": "PAY-001",
+          "section_id": "PAY-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    },
+    {
+      "case_id": "H052",
+      "expected_evidence_refs": [
+        {
+          "document_id": "IP-001",
+          "section_id": "IP-001-S01"
+        }
+      ],
+      "reference_note": "Reference is a policy section for evaluation context; not a claim that the clause quotes it."
+    }
+  ]
+}

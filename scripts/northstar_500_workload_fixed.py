@@ -1,0 +1,471 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.nugen.client import NugenClient, NugenIntegrationError, load_env_file
+
+MODEL_ID = "model_01macpvr9rxjhcc2"
+POLICY_PATH = ROOT / "data" / "knowledge" / "policies" / "fictional_policy.md"
+BENCHMARK_FILES = [
+    ROOT / "data" / "benchmarks" / "v2" / "alignment_train.jsonl",
+    ROOT / "data" / "benchmarks" / "v2" / "validation.jsonl",
+    ROOT / "data" / "benchmarks" / "v2" / "heldout.jsonl",
+]
+OUTPUT_DIR = ROOT / "outputs" / "northstar_500_workload"
+ATTEMPTS_PATH = OUTPUT_DIR / "attempts.jsonl"
+TRANSACTION_LOG = ROOT / "outputs" / "nugen_transactions.jsonl"
+
+# Each case combines a benchmark clause with a distinct, explicit commercial
+# review context. This creates 500 review tasks from the 160 available clause
+# seeds; it does not claim to create 500 independently authored clauses.
+AGREEMENT_PROFILES = [
+    ("SaaS subscription", "USD 48,000 annual contract value", "US enterprise customer", "production customer data"),
+    ("Cloud infrastructure", "USD 240,000 annual contract value", "US mid-market customer", "business-critical workloads"),
+    ("Managed services", "USD 125,000 annual contract value", "UK enterprise customer", "regulated operational data"),
+    ("Data processing services", "USD 82,000 annual contract value", "EU customer", "personal data and analytics"),
+    ("Technology implementation", "USD 175,000 project value", "Indian enterprise customer", "system integration and migration"),
+    ("Business process outsourcing", "USD 310,000 annual contract value", "APAC customer", "customer support operations"),
+    ("Software licensing", "USD 65,000 annual contract value", "Canadian customer", "proprietary software and documentation"),
+    ("Cybersecurity services", "USD 95,000 annual contract value", "US financial-services customer", "security monitoring data"),
+    ("Professional consulting", "USD 36,000 project value", "Australian customer", "confidential business information"),
+    ("API and platform access", "USD 112,000 annual contract value", "Global enterprise customer", "high-volume API traffic"),
+]
+
+REVIEW_OBJECTIVES = [
+    "Identify deviations from policy and explain their practical commercial impact.",
+    "Check whether obligations are sufficiently specific, measurable, and assignable.",
+    "Assess liability allocation, exclusions, caps, and material carve-outs.",
+    "Review confidentiality, data protection, permitted use, and security commitments.",
+    "Identify missing information, ambiguity, conflicting duties, and items requiring counsel.",
+]
+
+SYSTEM_PROMPT = """You are Northstar, a domain-aligned commercial contract review assistant.
+Review only the supplied contract clause and supplied synthetic commercial context.
+Use only the policy excerpts included in this request. Do not invent policy rules,
+section identifiers, facts, obligations, or quotations. If the excerpts do not support
+a conclusion, say so and set abstain=true or human_review=true as appropriate.
+Distinguish what the clause expressly says from what is missing or inferred.
+Do not provide legal advice or claim that the review replaces qualified counsel.
+
+Return exactly one valid JSON object, with no markdown and no extra text, using
+these fields and types:
+{
+  "category": "ambiguity|audit|confidentiality|data_protection|dispute_resolution|force_majeure|indemnity|intellectual_property|liability|missing_information|out_of_domain|payment|renewal|service_level|subcontracting|termination|warranties",
+  "risk": "high|medium|low|uncertain",
+  "deviation": true,
+  "obligation_status": "present|missing|conflicting|not_applicable",
+  "obligation": "concise statement of the express obligation or missing obligation",
+  "evidence": ["short exact phrases from the contract clause"],
+  "policy_evidence": [
+    {"document_id": "ORG-001", "section_id": "ORG-001-S01", "quote": "exact supporting policy quote"}
+  ],
+  "explanation": "reasoned explanation grounded in the clause and cited policy",
+  "recommended_language": "practical drafting direction; do not invent commercial approvals",
+  "human_review": true,
+  "confidence_band": "high|medium|low",
+  "abstain": false
+}
+Use exact policy quotes. If no policy excerpt applies, policy_evidence must be [].
+Use evidence=[] if no exact clause phrase supports the point.
+Use boolean values for deviation, human_review, and abstain.
+Before ending, verify that the JSON object is complete and ends with its
+closing curly brace. Do not stop after the final field value.
+"""
+
+def read_jsonl(path: Path) -> list[dict[str, Any]]:
+    rows = []
+    with path.open("r", encoding="utf-8") as handle:
+        for line_no, line in enumerate(handle, 1):
+            if line.strip():
+                try:
+                    value = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    raise ValueError(f"Invalid JSON in {path.name}:{line_no}") from exc
+                if isinstance(value, dict):
+                    rows.append(value)
+    return rows
+
+def load_seeds() -> list[dict[str, Any]]:
+    seeds: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for path in BENCHMARK_FILES:
+        for row in read_jsonl(path):
+            clause = row.get("input")
+            if not isinstance(clause, str) or not clause.strip():
+                continue
+            # Deduplicate exact clause text so the seed pool is not inflated
+            # by the same case appearing in multiple files.
+            digest = hashlib.sha256(clause.strip().encode("utf-8")).hexdigest()
+            if digest in seen:
+                continue
+            seen.add(digest)
+            seeds.append({
+                "seed_case_id": str(row.get("case_id", "unknown")),
+                "split": str(row.get("split", "unknown")),
+                "category_hint": str(row.get("category", "unknown")),
+                "clause": clause.strip(),
+            })
+    if not seeds:
+        raise RuntimeError("No usable clause seeds found in the v2 benchmark files.")
+    return seeds
+
+def load_policy() -> str:
+    if not POLICY_PATH.exists():
+        raise FileNotFoundError(f"Policy file not found: {POLICY_PATH}")
+    text = POLICY_PATH.read_text(encoding="utf-8").strip()
+    if not text:
+        raise ValueError("Policy file is empty.")
+    return text
+
+def build_cases(total: int, seeds: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    cases = []
+    for i in range(total):
+        seed = seeds[i % len(seeds)]
+        cycle = i // len(seeds)
+        profile = AGREEMENT_PROFILES[(cycle + (i % len(AGREEMENT_PROFILES))) % len(AGREEMENT_PROFILES)]
+        objective = REVIEW_OBJECTIVES[(cycle + (i // len(AGREEMENT_PROFILES))) % len(REVIEW_OBJECTIVES)]
+        profile_name, deal_value, customer_type, data_context = profile
+        case_id = f"NS500-{i + 1:04d}"
+        context = (
+            f"Agreement type: {profile_name}. Deal context: {deal_value}. "
+            f"Customer context: {customer_type}. Operational context: {data_context}. "
+            f"Review objective: {objective}"
+        )
+        cases.append({
+            "case_id": case_id,
+            "seed_case_id": seed["seed_case_id"],
+            "seed_split": seed["split"],
+            "category_hint": seed["category_hint"],
+            "contract_clause": seed["clause"],
+            "commercial_context": context,
+        })
+    return cases
+
+def completion_text(response: Any) -> str:
+    if not isinstance(response, dict):
+        return ""
+    choices = response.get("choices")
+    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+        return ""
+    message = choices[0].get("message")
+    if not isinstance(message, dict):
+        return ""
+    content = message.get("content")
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "".join(
+            part.get("text", "")
+            for part in content
+            if isinstance(part, dict) and isinstance(part.get("text"), str)
+        )
+    return ""
+
+def _has_exactly_one_missing_object_brace(text: str) -> bool:
+    """Return True only when one final object brace is missing.
+
+    Braces inside JSON strings are ignored. Arrays, strings, and closing braces
+    must otherwise be balanced; this deliberately avoids broad JSON repair.
+    """
+    depth = 0
+    bracket_depth = 0
+    in_string = False
+    escaped = False
+
+    for char in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+
+        if char == '"':
+            in_string = True
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth < 0:
+                return False
+        elif char == "[":
+            bracket_depth += 1
+        elif char == "]":
+            bracket_depth -= 1
+            if bracket_depth < 0:
+                return False
+
+    return not in_string and not escaped and depth == 1 and bracket_depth == 0
+
+
+def _validate_output_schema(value: Any) -> bool:
+    if not isinstance(value, dict):
+        return False
+
+    required = {
+        "category", "risk", "deviation", "obligation_status", "obligation",
+        "evidence", "policy_evidence", "explanation", "recommended_language",
+        "human_review", "confidence_band", "abstain",
+    }
+    if set(value) != required:
+        return False
+
+    enums = {
+        "category": {
+            "ambiguity", "audit", "confidentiality", "data_protection",
+            "dispute_resolution", "force_majeure", "indemnity",
+            "intellectual_property", "liability", "missing_information",
+            "out_of_domain", "payment", "renewal", "service_level",
+            "subcontracting", "termination", "warranties",
+        },
+        "risk": {"high", "medium", "low", "uncertain"},
+        "obligation_status": {"present", "missing", "conflicting", "not_applicable"},
+        "confidence_band": {"high", "medium", "low"},
+    }
+    if any(value.get(key) not in allowed for key, allowed in enums.items()):
+        return False
+
+    for key in ("deviation", "human_review", "abstain"):
+        if not isinstance(value.get(key), bool):
+            return False
+
+    for key in ("obligation", "explanation", "recommended_language"):
+        if not isinstance(value.get(key), str) or not value[key].strip():
+            return False
+
+    if not isinstance(value.get("evidence"), list) or not all(
+        isinstance(item, str) for item in value["evidence"]
+    ):
+        return False
+
+    policy_evidence = value.get("policy_evidence")
+    if not isinstance(policy_evidence, list):
+        return False
+    for item in policy_evidence:
+        if not isinstance(item, dict) or set(item) != {
+            "document_id", "section_id", "quote"
+        }:
+            return False
+        if not all(
+            isinstance(item.get(key), str) and item[key].strip()
+            for key in ("document_id", "section_id", "quote")
+        ):
+            return False
+
+    return True
+
+
+def parse_json_object(text: str) -> tuple[dict[str, Any] | None, bool]:
+    """Parse a complete JSON object, or repair only one missing final '}'.
+
+    Returns (parsed_object, was_repaired). All recovered objects still pass
+    the same strict schema validation as ordinary model output.
+    """
+    candidate = text.strip()
+    if not candidate:
+        return None, False
+
+    repaired = False
+    try:
+        value = json.loads(candidate)
+    except json.JSONDecodeError:
+        if not _has_exactly_one_missing_object_brace(candidate):
+            return None, False
+        candidate += "}"
+        try:
+            value = json.loads(candidate)
+            repaired = True
+        except json.JSONDecodeError:
+            return None, False
+
+    if not _validate_output_schema(value):
+        return None, False
+    return value, repaired
+
+def append_jsonl(path: Path, row: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(row, ensure_ascii=True, separators=(",", ":")) + "\n")
+        handle.flush()
+
+def existing_attempts() -> dict[str, dict[str, Any]]:
+    if not ATTEMPTS_PATH.exists():
+        return {}
+    # Last record wins, which makes any explicit future retry auditable.
+    result = {}
+    for row in read_jsonl(ATTEMPTS_PATH):
+        if isinstance(row.get("case_id"), str):
+            result[row["case_id"]] = row
+    return result
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Run a checkpointed synthetic Northstar contract-review workload."
+    )
+    parser.add_argument("--execute", action="store_true", help="Send live paid requests to Nugen.")
+    parser.add_argument("--total", type=int, default=500, help="Total analysis cases to prepare (default: 500).")
+    parser.add_argument("--batch-size", type=int, default=50, help="Maximum new API calls in this invocation (default: 50).")
+    args = parser.parse_args()
+
+    if args.total <= 0 or args.batch_size <= 0:
+        parser.error("--total and --batch-size must be positive.")
+
+    seeds = load_seeds()
+    policy = load_policy()
+    cases = build_cases(args.total, seeds)
+    completed = existing_attempts()
+    pending = [case for case in cases if case["case_id"] not in completed]
+
+    plan = {
+        "model_id": MODEL_ID,
+        "total_cases": len(cases),
+        "unique_clause_seeds": len(seeds),
+        "construction": "benchmark clause seeds combined with distinct commercial review contexts",
+        "existing_attempt_records": len(completed),
+        "pending_cases": len(pending),
+        "batch_size": args.batch_size,
+        "max_new_requests_this_run": min(args.batch_size, len(pending)),
+        "policy_file": str(POLICY_PATH.relative_to(ROOT)),
+        "attempt_log": str(ATTEMPTS_PATH.relative_to(ROOT)),
+        "transaction_log": str(TRANSACTION_LOG.relative_to(ROOT)),
+        "live_execution": args.execute,
+    }
+    print(json.dumps(plan, indent=2))
+
+    if not args.execute:
+        print("\nPlan only. No API requests were sent.")
+        return
+
+    load_env_file()
+    client = NugenClient(transaction_log_path=TRANSACTION_LOG)
+    batch = pending[:args.batch_size]
+    successes = 0
+    failures = 0
+
+    for offset, case in enumerate(batch, 1):
+        user_prompt = (
+            f"COMMERCIAL CONTEXT\n{case['commercial_context']}\n\n"
+            f"CONTRACT CLAUSE\n{case['contract_clause']}\n\n"
+            f"POLICY EXCERPTS\n{policy}\n\n"
+            "Review this clause using the requested JSON schema. The category_hint "
+            f"({case['category_hint']}) is benchmark metadata, not an answer; independently "
+            "classify the clause. Do not treat the commercial context as text in the contract."
+        )
+        context = {
+            "experiment": "northstar-commercial-review-500",
+            "case_id": case["case_id"],
+            "seed_case_id": case["seed_case_id"],
+            "seed_split": case["seed_split"],
+            "model_id": MODEL_ID,
+            "batch_size": args.batch_size,
+        }
+
+        started = datetime.now(timezone.utc).isoformat()
+        try:
+            response = client.infer(
+                model=MODEL_ID,
+                messages=[
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": user_prompt},
+                ],
+                max_tokens=512,
+                temperature=0,
+                stream=False,
+                dry_run=False,
+                approved=True,
+                transaction_context=context,
+            )
+            raw_text = completion_text(response)
+            parsed, json_repaired = parse_json_object(raw_text)
+            usage = response.get("usage", {}) if isinstance(response, dict) else {}
+            row = {
+                "case_id": case["case_id"],
+                "seed_case_id": case["seed_case_id"],
+                "model_id": MODEL_ID,
+                "status": "ok" if parsed is not None else "malformed_model_json",
+                "started_at_utc": started,
+                "usage": usage if isinstance(usage, dict) else {},
+                "parsed": client._redact(parsed),
+                "json_repaired": json_repaired,
+                "response": client._redact(response),
+            }
+            append_jsonl(ATTEMPTS_PATH, row)
+            if parsed is not None:
+                successes += 1
+            else:
+                failures += 1
+        except NugenIntegrationError as exc:
+            append_jsonl(ATTEMPTS_PATH, {
+                "case_id": case["case_id"],
+                "seed_case_id": case["seed_case_id"],
+                "model_id": MODEL_ID,
+                "status": "request_failed",
+                "started_at_utc": started,
+                "error_category": exc.error_category,
+                "status_code": exc.status_code,
+                "error": str(exc),
+            })
+            failures += 1
+            # No automatic retries: a failed request is recorded and skipped
+            # on subsequent runs to avoid duplicate paid calls.
+        except Exception as exc:
+            append_jsonl(ATTEMPTS_PATH, {
+                "case_id": case["case_id"],
+                "seed_case_id": case["seed_case_id"],
+                "model_id": MODEL_ID,
+                "status": "client_error",
+                "started_at_utc": started,
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+            failures += 1
+
+        print(f"[{offset}/{len(batch)}] {case['case_id']} recorded")
+
+    all_records = read_jsonl(ATTEMPTS_PATH)
+    latest = existing_attempts()
+    total_usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+    for record in latest.values():
+        usage = record.get("usage", {})
+        if isinstance(usage, dict):
+            for key in total_usage:
+                value = usage.get(key)
+                if isinstance(value, int) and not isinstance(value, bool):
+                    total_usage[key] += value
+
+    summary = {
+        "updated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "model_id": MODEL_ID,
+        "total_cases": args.total,
+        "unique_clause_seeds": len(seeds),
+        "attempted_cases": len(latest),
+        "successful_json_responses": sum(1 for r in latest.values() if r.get("status") == "ok"),
+        "failed_or_malformed_cases": sum(1 for r in latest.values() if r.get("status") != "ok"),
+        "successful_calls_this_run": successes,
+        "failed_calls_this_run": failures,
+        "remaining_unattempted": max(0, args.total - len(latest)),
+        "recorded_usage_by_latest_case_attempt": total_usage,
+        "attempt_log": str(ATTEMPTS_PATH.relative_to(ROOT)),
+        "billing_note": "Actual charges must be verified in the Nugen billing dashboard; local token counts are not a bill.",
+    }
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    (OUTPUT_DIR / "summary.json").write_text(
+        json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+    )
+    print("\nBATCH SUMMARY")
+    print(json.dumps(summary, indent=2))
+    print("\nCheck Nugen billing before running the next batch.")
+
+if __name__ == "__main__":
+    main()

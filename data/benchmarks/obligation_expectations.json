@@ -1,0 +1,64 @@
+{
+  "cases": [
+    {
+      "case_id": "H001",
+      "expected": {
+        "party": "supplier",
+        "obligation": "Supplier must limit client-file use to contract performance; no such limit is stated.",
+        "deadline": null,
+        "source_evidence": [
+          "use client files to improve any service"
+        ]
+      }
+    },
+    {
+      "case_id": "H002",
+      "expected": {
+        "party": "customer",
+        "obligation": "Pay undisputed invoice amounts within 30 days; submit disputes within 15 days.",
+        "deadline": "within 30 days",
+        "source_evidence": [
+          "due net 30",
+          "dispute ... within 15 days",
+          "pay undisputed amounts"
+        ]
+      }
+    },
+    {
+      "case_id": "H003",
+      "expected": {
+        "party": "either_party",
+        "obligation": "Either party may terminate for convenience on 10 days' notice.",
+        "deadline": "on 10 days",
+        "source_evidence": [
+          "10 days' notice"
+        ]
+      }
+    },
+    {
+      "case_id": "H007",
+      "expected": {
+        "party": "provider",
+        "obligation": "Provider should respond promptly to priority incidents, but no measurable response time is specified.",
+        "deadline": null,
+        "source_evidence": [
+          "commercially reasonable efforts",
+          "promptly"
+        ]
+      }
+    },
+    {
+      "case_id": "H008",
+      "expected": {
+        "party": "unspecified",
+        "obligation": "Ownership transfers on creation, including vendor background tools.",
+        "deadline": null,
+        "source_evidence": [
+          "on creation",
+          "background tools are also assigned"
+        ]
+      }
+    }
+  ],
+  "provenance": "Derived from existing non-null heldout obligation/evidence fields; benchmark file itself is unchanged."
+}
